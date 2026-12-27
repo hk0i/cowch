@@ -1,10 +1,10 @@
-# 0001 — Architecture
+# 0001 — cOWch architecture
 
 Status: approved 2026-12-27 · Plan artifact with code sketches: https://claude.ai/artifact/T2jDmfVpFBtg4Mi4A2jVGc
 
 ## Goal
 
-Watch the Overwatch screenshots folder. For each new, non-duplicate scoreboard, read every player's name, role, hero and stats with local OCR, write one markdown file, and queue it for an AI coach. The player copies queued boards to the clipboard and pastes them into their own Claude or ChatGPT chat.
+cOWch (pronounced "coach") watches the Overwatch screenshots folder. For each new, non-duplicate scoreboard, read every player's name, role, hero and stats with local OCR, write one markdown file, and queue it for an AI coach. The player copies queued boards to the clipboard and pastes them into their own Claude or ChatGPT chat.
 
 ## Constraints
 
@@ -18,31 +18,33 @@ Watch the Overwatch screenshots folder. For each new, non-duplicate scoreboard, 
 
 | Decision | Why |
 |---|---|
+| Name: cOWch; crates `cowch-*`, command `cowch` | "Coach" with an OW nod; Rust package names are lowercase. |
 | Rust | Small binary, low memory, stable long-running process. |
 | Tray app first; Tauri review window deferred | Copying needs only a menu (~5 MB); a webview costs 50–100 MB. |
 | Clipboard hand-off through a `Sink` trait | The user pastes into their own chat. A future `ApiSink` plugs into the same trait. |
 | Copying marks boards reported | The app cannot detect a paste. |
 | Two copy modes: last, all unreported | "Last" saves tokens; "unreported" catches up after a session. |
 | "Copy last" leaves older boards queued | Nothing is lost by choosing the cheap option. |
-| Backlog is marked seen on first run | Avoids OCR of hundreds of old screenshots; `scoreboard scan` processes them on request. |
+| Backlog is marked seen on first run | Avoids OCR of hundreds of old screenshots; `cowch scan` processes them on request. |
 | SQLite ledger (WAL) | Tray and CLI share state safely across processes. |
 | Two-stage duplicate check | Stage 1: dHash of black-and-white stat cells skips OCR for repeats. Stage 2: parsed `stats_key` catches repeats whose hash changed under the transparent overlay. Mid-match boards with changed stats are kept. |
 | Local OCR behind `OcrEngine` | `ocrs` first; PaddleOCR via `ort` only if accuracy falls short. |
-| Icons by fingerprint | dHash + 3x3 zone colours (~30 bytes, not reversible) for heroes, roles and rank tiers. Bundled fingerprints plus ones learned from the user's screenshots via `scoreboard label`. |
+| Icons by fingerprint | dHash + 3x3 zone colours (~30 bytes, not reversible) for heroes, roles and rank tiers. Bundled fingerprints plus ones learned from the user's screenshots via `cowch label`. |
 | Rank range optional in v1 | Tier icons + division digits; `None` when unreadable. |
 | Folder overrides on every binary | `--screenshots-dir`, `--boards-dir`, `--data-dir` let tests and parallel work use fixture folders. |
 
 ## Folder tree
 
 ```
-scoreboard/
+cowch/
 ├── Cargo.toml                    workspace
 ├── NOTICE.md                     Blizzard trademark / copyright notice
 ├── .gitignore                    keeps icon-sources/ out of git
 ├── assets/
 │   └── icon-fingerprints.toml    names + fingerprints only
 ├── fixtures/screenshots/<case>/  test screenshot folders
-├── plans/
+├── kanban.toml                   local task board settings
+├── plans/                        design docs + tasks/ (see plans/README.md)
 └── crates/
     ├── core/      config, model, layout, detect, icons, rank, dedupe, ocr, parse, markdown
     ├── ocr-ocrs/  OcrEngine backed by ocrs
@@ -58,11 +60,11 @@ scoreboard/
 ```mermaid
 flowchart LR
   OW[Overwatch<br/>screenshots folder] -- "file created" --> W
-  subgraph TRAY[scoreboard-tray process]
+  subgraph TRAY[cowch-tray process]
     W[watcher<br/>notify, debounced] --> ING
     MENU[tray menu]
   end
-  CLI[scoreboard-cli] -- "scan / read" --> ING[ingest]
+  CLI[cowch-cli] -- "scan / read" --> ING[ingest]
   ING --> CORE[core<br/>detect · dedupe · parse · render]
   CORE -- "OcrEngine trait" --> OCR[ocr-ocrs]
   ING -- "writes" --> MD[(boards/*.md)]
@@ -149,7 +151,7 @@ sequenceDiagram
 Every binary resolves folders in this order: command-line flag, then `config.toml`, then the OS default.
 
 ```
-scoreboard --screenshots-dir fixtures/screenshots/dupes \
+cowch --screenshots-dir fixtures/screenshots/dupes \
            --boards-dir /tmp/sb/boards \
            --data-dir /tmp/sb/data \
            scan
@@ -183,8 +185,8 @@ Each step is approved and reviewed on its own.
 2. `ledger` with tests.
 3. `deliver`: `Sink`, `compose`, `copy`, clipboard sink.
 4. OCR spike on samples: `layout`, `detect`, `parse`, `ocr-ocrs`.
-5. Fingerprints: `Fingerprint`, `scoreboard icons build`, `assets/icon-fingerprints.toml`, match rate on samples, `NOTICE.md`.
-6. `icons` (bundled + learned), self row, `rank`, `scoreboard label`.
+5. Fingerprints: `Fingerprint`, `cowch icons build`, `assets/icon-fingerprints.toml`, match rate on samples, `NOTICE.md`.
+6. `icons` (bundled + learned), self row, `rank`, `cowch label`.
 7. `dedupe` and `ingest`.
 8. `cli`, with folder overrides.
 9. `tray`, with folder overrides.
