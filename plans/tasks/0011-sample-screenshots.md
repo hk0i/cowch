@@ -14,6 +14,7 @@ tags: [samples]
 
 ## Acceptance
 - Each role, the self-row highlight, rank icons with and without text, a duplicate pair, some non-boards.
+- `samples/` is git-ignored: real screenshots show other players' BattleTags. Fixtures that get committed must have names blurred or replaced.
 - Note the resolution and the Windows screenshots path.
 
 ## Log
