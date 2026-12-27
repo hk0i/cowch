@@ -2,10 +2,10 @@
 id: "0002"
 title: "Ledger crate (SQLite)"
 type: feature
-status: todo
+status: review
 track: A
-assignee: ""
-branch: ""
+assignee: "claude"
+branch: "feat/ledger"
 depends_on: ["0001"]
 tags: [ledger, storage]
 ---
@@ -18,3 +18,5 @@ SQLite ledger shared by tray and CLI: files seen, boards, copy batches.
 - A few tests incl. two connections.
 
 ## Log
+- 2026-12-27 claude: started on feat/ledger
+- 2026-12-27 claude: ledger crate done; 2 tests (copy-last keeps older queued, second connection sees writes). Verify: `cargo test -p cowch-ledger`.
