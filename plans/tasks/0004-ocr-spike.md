@@ -2,10 +2,10 @@
 id: "0004"
 title: "OCR spike: layout, detect, parse, ocr-ocrs"
 type: spike
-status: todo
+status: doing
 track: B
-assignee: ""
-branch: ""
+assignee: "agent-ocr"
+branch: "feat/ocr-spike"
 depends_on: ["0001", "0011"]
 tags: [ocr, layout]
 ---
@@ -19,3 +19,4 @@ Read names and stats from sample screenshots with `ocrs`.
 - Report cell accuracy; decide if PaddleOCR is needed.
 
 ## Log
+- 2026-12-27 agent-ocr: started on feat/ocr-spike
