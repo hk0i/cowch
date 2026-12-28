@@ -1,6 +1,6 @@
 # 0001 — cOWch architecture
 
-Status: approved 2026-12-27 · Plan artifact with code sketches: https://claude.ai/artifact/T2jDmfVpFBtg4Mi4A2jVGc
+Status: approved 2026-12-27
 
 ## Goal
 
