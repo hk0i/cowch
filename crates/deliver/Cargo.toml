@@ -1,0 +1,12 @@
+[package]
+name = "cowch-deliver"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+anyhow.workspace = true
+cowch-ledger = { path = "../ledger" }
+
+[dev-dependencies]
+chrono.workspace = true
+tempfile = "3"

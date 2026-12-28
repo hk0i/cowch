@@ -120,6 +120,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "cowch-deliver"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "cowch-ledger",
+ "tempfile",
+]
+
+[[package]]
 name = "cowch-ledger"
 version = "0.1.0"
 dependencies = [

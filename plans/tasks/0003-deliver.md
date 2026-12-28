@@ -2,10 +2,10 @@
 id: "0003"
 title: "Deliver crate: Sink, compose, copy, clipboard"
 type: feature
-status: todo
+status: doing
 track: A
-assignee: ""
-branch: ""
+assignee: claude
+branch: feat/deliver
 depends_on: ["0002"]
 tags: [deliver, clipboard]
 ---
@@ -18,3 +18,4 @@ tags: [deliver, clipboard]
 - Tested with a fake sink.
 
 ## Log
+- 2026-12-27 claude: 3a done: Sink, compose, copy; 1 test with a fake sink. Verify: `cargo test -p cowch-deliver`.
