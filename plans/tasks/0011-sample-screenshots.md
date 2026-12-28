@@ -2,7 +2,7 @@
 id: "0011"
 title: "Provide sample screenshots and fixture sets"
 type: task
-status: todo
+status: done
 track: user
 assignee: "user"
 branch: ""
@@ -18,3 +18,4 @@ tags: [samples]
 - Note the resolution and the Windows screenshots path.
 
 ## Log
+- 2026-12-27 user: added local `Overwatch/` (611 shots, git-ignored); 60-image reference set labelled in `samples/ref/labels.csv`.
