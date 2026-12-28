@@ -2,7 +2,7 @@
 id: "0002"
 title: "Ledger crate (SQLite)"
 type: feature
-status: review
+status: done
 track: A
 assignee: "claude"
 branch: "feat/ledger"
@@ -20,3 +20,4 @@ SQLite ledger shared by tray and CLI: files seen, boards, copy batches.
 ## Log
 - 2026-12-27 claude: started on feat/ledger
 - 2026-12-27 claude: ledger crate done; 2 tests (copy-last keeps older queued, second connection sees writes). Verify: `cargo test -p cowch-ledger`.
+- 2026-12-27 orchestrator: merged to master; done
