@@ -2,7 +2,7 @@
 id: "0004"
 title: "OCR spike: layout, detect, parse, ocr-ocrs"
 type: spike
-status: review
+status: done
 track: B
 assignee: "agent-ocr"
 branch: "feat/ocr-spike"
@@ -25,3 +25,4 @@ Read names and stats from sample screenshots with `ocrs`.
 - 2026-12-27 agent-ocr: results on 45 boards: 45/45 located (5v5, 6v6, in/post-match, no hero panel), self-row found on 45, our table never at the bottom. Numbers: 189/192 correct on 3 hand-checked boards (98%) after trimming crops to ink and upscaling 2x (was 87%). Names: 22/32 exact (69%); errors are O/0 swaps, badge junk, truncation; non-Latin names cannot be read (ocrs alphabet is ASCII). ~2.2 s/board release, mostly name detection.
 - 2026-12-27 agent-ocr: decision: ocrs is good enough for stats; keep it for v1. Names are best-effort; PaddleOCR (or a multilingual model) only if name accuracy or non-Latin names matter, as a separate task.
 - 2026-12-27 agent-ocr: verify: download models (crate README), then `cargo run --release -p cowch-ocr-ocrs --example read_samples -- samples/ref models --truth crates/ocr-ocrs/examples/stats_truth.txt`.
+- 2026-12-27 orchestrator: merged to master; done
