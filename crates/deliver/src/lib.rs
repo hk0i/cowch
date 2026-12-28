@@ -1,7 +1,12 @@
+mod clipboard;
+
 use std::fs;
+use std::path::Path;
 
 use anyhow::Result;
 use cowch_ledger::{CopyMode, Ledger};
+
+pub use clipboard::ClipboardSink;
 
 /// Where composed text goes: the clipboard now, an API later.
 pub trait Sink {
@@ -36,4 +41,20 @@ pub fn copy(ledger: &mut Ledger, mode: CopyMode, prompt: &str, sink: &mut dyn Si
     let ids: Vec<i64> = boards.iter().map(|b| b.id).collect();
     ledger.mark_reported(&ids, mode, sink.name())?;
     Ok(boards.len())
+}
+
+/// Reads the user's prompt file, or the built-in default when none is set.
+pub fn load_prompt(file: Option<&Path>) -> Result<String> {
+    match file {
+        Some(p) => Ok(fs::read_to_string(p)?),
+        None => Ok(include_str!("../prompt.md").to_string()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn default_prompt_is_built_in() {
+        assert!(super::load_prompt(None).unwrap().contains('✓'));
+    }
 }
