@@ -1,0 +1,12 @@
+[package]
+name = "cowch-ocr-ocrs"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+anyhow.workspace = true
+cowch-core = { path = "../core" }
+image.workspace = true
+ocrs = { version = "0.14", default-features = false, features = ["onnx"] }
+rten = "0.28"
+rten-imageproc = "0.28"
