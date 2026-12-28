@@ -15,5 +15,6 @@ Layered fingerprints, unmatched crops saved, self-row detection, best-effort ran
 ## Acceptance
 - Learned fingerprint overrides bundled one of the same name.
 - Rank returns None when unreadable.
+- Icon matching ignores team colours; works on 5v5 and 6v6 tables.
 
 ## Log

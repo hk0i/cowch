@@ -14,7 +14,8 @@ Read names and stats from sample screenshots with `ocrs`.
 
 ## Acceptance
 - Layout for the sampled resolution.
-- `is_scoreboard` rejects non-boards in samples.
+- Handles 5v5 and 6v6 tables, in-match and post-match layouts.
+- Never relies on team colours (colour-blind settings vary).
 - Report cell accuracy; decide if PaddleOCR is needed.
 
 ## Log

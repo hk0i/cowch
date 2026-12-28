@@ -177,6 +177,15 @@ rank range: Gold 3 – Platinum 1
 
 Unreadable cells are `?`. A copy is the coaching prompt once, then each board in capture order.
 
+## Detection rules
+
+1. **Board or not:** use layout only — table grid, "VS" divider, row positions. Never hue.
+2. **Colours are arbitrary:** colour-blind settings let users pick any team colours.
+3. **Layouts to support:** Overwatch 1 (6v6) and Overwatch 2 (5v5); in-match (hero panel on the right) and post-match (menu nav bar top right, no hero panel).
+4. **Our team:** the table containing the highlighted self-row. Fallback: top table is ours, bottom is the enemy.
+5. **Hero panel (optional):** when present, read the self player's extra hero stats as label/value pairs.
+6. **Reference set:** `samples/ref/labels.csv` (60 labelled shots, git-ignored).
+
 ## Build order
 
 Each step is approved and reviewed on its own.
