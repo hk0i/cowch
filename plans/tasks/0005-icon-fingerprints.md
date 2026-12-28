@@ -2,7 +2,7 @@
 id: "0005"
 title: "Icon fingerprints and NOTICE.md"
 type: feature
-status: review
+status: done
 track: C
 assignee: "agent-a71c"
 branch: "feat/icon-fingerprints"
@@ -23,3 +23,4 @@ tags: [icons]
 - 2026-12-27 agent-a71c: match rate on hand-picked crops of samples 02 (OW2) and 20 (OW1): roles 11/12 (one support read as damage); heroes 0/16 (14 row portraits + 2 hero-panel portraits). Website portraits are different art from in-game icons, so bundled hero fingerprints do not work.
 - 2026-12-27 agent-a71c: learned check: fingerprints from in-game crops matched 3/3 other in-game crops (ana, kiriko) across boards, with only 5 candidates; hero matching needs fingerprints learned from screenshots (0006).
 - 2026-12-27 agent-a71c: verify: `./scripts/fetch-icons.sh && cargo run -p cowch-icons --bin icons-build`; `cargo run -p cowch-icons --example match_rate -- <crops.csv>` (lines `image,kind,x,y,w,h,expected`); `cargo test -p cowch-icons`.
+- 2026-12-27 orchestrator: merged to master; done
