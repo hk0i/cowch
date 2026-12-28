@@ -2,10 +2,10 @@
 id: "0012"
 title: "Board detector: scoreboard or not, by layout"
 type: feature
-status: todo
+status: doing
 track: B
-assignee: ""
-branch: ""
+assignee: claude
+branch: feat/board-detector
 depends_on: ["0001"]
 tags: [ocr, detector]
 ---
@@ -18,3 +18,4 @@ tags: [ocr, detector]
 - Cheap: runs on a downscaled image.
 
 ## Log
+- 2026-12-27 claude: started on feat/board-detector
