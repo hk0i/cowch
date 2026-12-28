@@ -2,10 +2,10 @@
 id: "0005"
 title: "Icon fingerprints and NOTICE.md"
 type: feature
-status: todo
+status: doing
 track: C
-assignee: ""
-branch: ""
+assignee: "agent-a71c"
+branch: "feat/icon-fingerprints"
 depends_on: ["0001", "0011"]
 tags: [icons]
 ---
@@ -17,3 +17,4 @@ tags: [icons]
 - No images committed. `NOTICE.md` added.
 
 ## Log
+- 2026-12-27 agent-a71c: started on feat/icon-fingerprints
