@@ -157,6 +157,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "cowch-icons"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "image",
+ "serde",
+ "toml",
+]
+
+[[package]]
 name = "cowch-ledger"
 version = "0.1.0"
 dependencies = [
