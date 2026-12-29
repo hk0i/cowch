@@ -2,10 +2,10 @@
 id: "0007"
 title: "Two-stage dedupe and ingest"
 type: feature
-status: todo
+status: doing
 track: core
-assignee: ""
-branch: ""
+assignee: "agent-0007"
+branch: "feat/ingest"
 depends_on: ["0002", "0004", "0006"]
 tags: [dedupe, ingest]
 ---
@@ -17,3 +17,4 @@ tags: [dedupe, ingest]
 - `.md` written atomically; OCR unloads when idle.
 
 ## Log
+- 2026-12-28 agent-0007: started on feat/ingest
