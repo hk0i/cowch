@@ -25,6 +25,7 @@ fn renders_board_with_self_row_rank_and_unreadable_cells() {
             Team { side: Side::Enemies, players: vec![unread] },
         ],
         rank_range: Some(RankRange { low: "Gold 3".into(), high: "Platinum 1".into() }),
+        hero_stats: vec![("WEAPON ACCURACY".into(), "61%".into())],
     };
 
     let expected = "\
@@ -38,6 +39,10 @@ rank range: Gold 3 – Platinum 1
 |---|---|---|---|:-:|--:|--:|--:|--:|--:|--:|
 | Allies | Support | Player1 | Ana | ✓ | 4 | 18 | 3 | 2104 | 9870 | 0 |
 | Enemies | Tank | Enemy1 | ? |  | ? | ? | ? | ? | ? | ? |
+
+### Hero stats
+
+- WEAPON ACCURACY: 61%
 ";
     assert_eq!(render(&board), expected);
 }
