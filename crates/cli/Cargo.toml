@@ -1,0 +1,21 @@
+[package]
+name = "cowch-cli"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "cowch"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+arboard = { version = "3", default-features = false, features = ["image-data"] }
+chrono.workspace = true
+clap = { version = "4", features = ["derive"] }
+cowch-core = { path = "../core" }
+cowch-deliver = { path = "../deliver" }
+cowch-ingest = { path = "../ingest" }
+cowch-ledger = { path = "../ledger" }
+cowch-ocr-ocrs = { path = "../ocr-ocrs" }
+image.workspace = true
+ureq = "2"
