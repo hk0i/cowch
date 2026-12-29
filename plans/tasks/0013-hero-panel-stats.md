@@ -2,10 +2,10 @@
 id: "0013"
 title: "Hero panel stats for the self player"
 type: enhancement
-status: todo
+status: doing
 track: ocr
-assignee: ""
-branch: ""
+assignee: "agent-0013"
+branch: "feat/hero-panel"
 depends_on: ["0004"]
 tags: [ocr, hero-panel]
 ---
@@ -18,3 +18,4 @@ When the right-hand hero panel is present, read its label/value pairs (e.g. weap
 - Optional for v1: skip if OCR accuracy is poor.
 
 ## Log
+- 2026-12-28 agent-0013: started on feat/hero-panel
