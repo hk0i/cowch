@@ -55,6 +55,17 @@ impl OcrsEngine {
         }
         Ok(self.loaded.as_ref().expect("just loaded"))
     }
+
+    /// Every text line in `img`, top to bottom.
+    pub fn read_lines(&mut self, img: &GrayImage) -> anyhow::Result<Vec<String>> {
+        let engine = &self.loaded()?.names;
+        let input =
+            engine.prepare_input(ImageSource::from_bytes(img.as_raw(), img.dimensions())?)?;
+        let words = engine.detect_words(&input)?;
+        let lines = engine.find_text_lines(&input, &words);
+        let text = engine.recognize_text(&input, &lines)?;
+        Ok(text.into_iter().flatten().map(|l| l.to_string()).collect())
+    }
 }
 
 impl OcrEngine for OcrsEngine {

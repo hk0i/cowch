@@ -67,4 +67,6 @@ pub struct Scoreboard {
     pub source: PathBuf,
     pub teams: [Team; 2],
     pub rank_range: Option<RankRange>,
+    /// Self player's hero panel `(label, value)` pairs; empty when there is no panel.
+    pub hero_stats: Vec<(String, String)>,
 }

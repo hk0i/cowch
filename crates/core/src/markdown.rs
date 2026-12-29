@@ -19,6 +19,12 @@ pub fn render(board: &Scoreboard) -> String {
             out += &row(team.side, player);
         }
     }
+    if !board.hero_stats.is_empty() {
+        out += "\n### Hero stats\n\n";
+        for (label, value) in &board.hero_stats {
+            out += &format!("- {label}: {value}\n");
+        }
+    }
     out
 }
 

@@ -1,4 +1,4 @@
-//! Usage: `cargo run --release -p cowch-ocr-ocrs --example read_samples -- <samples/ref> <models> [--dump] [--layout-only] [--truth <file>] [--names <file>]`
+//! Usage: `cargo run --release -p cowch-ocr-ocrs --example read_samples -- <samples/ref> <models> [--dump] [--layout-only] [--panel] [--truth <file>] [--names <file>]`
 
 use cowch_ocr_ocrs::{board, OcrsEngine};
 use std::path::PathBuf;
@@ -9,6 +9,7 @@ fn main() -> anyhow::Result<()> {
     let models = PathBuf::from(args.get(1).map_or("models", String::as_str));
     let dump = args.iter().any(|a| a == "--dump");
     let layout_only = args.iter().any(|a| a == "--layout-only");
+    let panel = args.iter().any(|a| a == "--panel");
     // Optional hand-checked stats: `<n> E A D DMG H MIT` per row, in screen order.
     let truth = args
         .iter()
@@ -23,7 +24,7 @@ fn main() -> anyhow::Result<()> {
     let (mut checked, mut correct, mut names_checked, mut names_correct, mut swapped) =
         (0, 0, 0, 0, 0);
     let mut engine = OcrsEngine::new(models);
-    let (mut boards, mut located, mut self_found) = (0, 0, 0);
+    let (mut boards, mut located, mut self_found, mut panels) = (0, 0, 0, 0);
     let (mut numbers, mut numbers_read, mut names, mut names_read) = (0, 0, 0, 0);
     for line in std::fs::read_to_string(samples.join("labels.csv"))?
         .lines()
@@ -35,6 +36,12 @@ fn main() -> anyhow::Result<()> {
         }
         boards += 1;
         let img = image::open(samples.join(format!("{}.jpg", fields[0])))?.to_rgb8();
+        if panel {
+            let pairs = board::read_hero_panel(&img, &mut engine)?;
+            panels += !pairs.is_empty() as u32;
+            println!("{}: {pairs:?}", fields[0]);
+            continue;
+        }
         let bottom = cowch_ocr_ocrs::layout::locate(&img).is_ok_and(|l| l.ours == 1);
         swapped += bottom as u32;
         if layout_only {
@@ -117,6 +124,10 @@ fn main() -> anyhow::Result<()> {
                 }
             }
         }
+    }
+    if panel {
+        println!("hero panel on {panels}/{boards}");
+        return Ok(());
     }
     println!(
         "boards {located}/{boards} located, self-row on {self_found}, ours at bottom on {swapped}"
