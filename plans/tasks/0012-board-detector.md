@@ -3,7 +3,7 @@ id: "0012"
 title: "Board detector: scoreboard or not, by layout"
 type: feature
 status: done
-track: B
+track: ocr
 assignee: claude
 branch: feat/board-detector
 depends_on: ["0001"]

@@ -3,7 +3,7 @@ id: "0006"
 title: "Icons (bundled + learned), self row, rank, cowch label"
 type: feature
 status: todo
-track: C
+track: icons
 assignee: ""
 branch: ""
 depends_on: ["0005"]

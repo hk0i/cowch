@@ -3,7 +3,7 @@ id: "0002"
 title: "Ledger crate (SQLite)"
 type: feature
 status: done
-track: A
+track: output
 assignee: "claude"
 branch: "feat/ledger"
 depends_on: ["0001"]

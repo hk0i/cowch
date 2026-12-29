@@ -3,7 +3,7 @@ id: "0004"
 title: "OCR spike: layout, detect, parse, ocr-ocrs"
 type: spike
 status: done
-track: B
+track: ocr
 assignee: "agent-ocr"
 branch: "feat/ocr-spike"
 depends_on: ["0001", "0011"]

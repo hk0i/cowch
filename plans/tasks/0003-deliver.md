@@ -3,7 +3,7 @@ id: "0003"
 title: "Deliver crate: Sink, compose, copy, clipboard"
 type: feature
 status: done
-track: A
+track: output
 assignee: claude
 branch: feat/deliver-clipboard
 depends_on: ["0002"]

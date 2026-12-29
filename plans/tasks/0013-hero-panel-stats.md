@@ -3,7 +3,7 @@ id: "0013"
 title: "Hero panel stats for the self player"
 type: enhancement
 status: todo
-track: B
+track: ocr
 assignee: ""
 branch: ""
 depends_on: ["0004"]

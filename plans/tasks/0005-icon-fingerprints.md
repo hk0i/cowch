@@ -3,7 +3,7 @@ id: "0005"
 title: "Icon fingerprints and NOTICE.md"
 type: feature
 status: done
-track: C
+track: icons
 assignee: "agent-a71c"
 branch: "feat/icon-fingerprints"
 depends_on: ["0001", "0011"]
