@@ -22,4 +22,6 @@ cargo run --release -p cowch-ocr-ocrs --example read_samples -- \
   samples/ref models --truth crates/ocr-ocrs/examples/stats_truth.txt
 ```
 
+`--panel` prints the hero panel pairs per board instead.
+
 `stats_truth.txt` holds hand-checked stats for boards 04, 20 and 33, ours first. `--names <file>` scores names the same way (`<n> NAME` per row); keep that file out of git.

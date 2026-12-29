@@ -1,9 +1,12 @@
 use crate::layout::{self, Rect};
+use crate::OcrsEngine;
 use cowch_core::{CellKind, OcrEngine, PlayerRow, Side, Team};
 use image::{imageops, GrayImage, RgbImage};
 
 const INK_MARGIN: u32 = 3;
 const NUMBER_SCALE: u32 = 2;
+const HERO_NAME_MIN_LETTERS: usize = 3;
+const BADGE_MAX_CHARS: usize = 2;
 
 fn crop(img: &GrayImage, r: Rect) -> GrayImage {
     imageops::crop_imm(img, r.x, r.y, r.w, r.h).to_image()
@@ -87,6 +90,54 @@ pub fn read_teams(img: &RgbImage, engine: &mut dyn OcrEngine) -> anyhow::Result<
     ])
 }
 
+/// Hero panel as `(label, value)` pairs, hero name first as `("Hero", name)`; empty without a panel.
+pub fn read_hero_panel(
+    img: &RgbImage,
+    engine: &mut OcrsEngine,
+) -> anyhow::Result<Vec<(String, String)>> {
+    let Some(panel) = layout::hero_panel(img) else {
+        return Ok(Vec::new());
+    };
+    let gray = image::DynamicImage::ImageRgb8(img.clone()).to_luma8();
+    let lines = engine.read_lines(&crop(&gray, panel))?;
+    Ok(pair_panel_lines(&lines))
+}
+
+/// Each value line sits above its label; the first other wordy line is the hero name, minus its rank badge.
+fn pair_panel_lines(lines: &[String]) -> Vec<(String, String)> {
+    let is_value = |l: &str| l.chars().next().is_some_and(|c| c.is_ascii_digit());
+    let mut pairs = Vec::new();
+    let mut hero = None;
+    let mut lines = lines
+        .iter()
+        .map(|l| l.trim())
+        .filter(|l| !l.is_empty())
+        .peekable();
+    while let Some(line) = lines.next() {
+        if is_value(line) {
+            if let Some(label) = lines.next_if(|l| !is_value(l)) {
+                pairs.push((label.to_string(), line.to_string()));
+            }
+        } else if hero.is_none()
+            && line.chars().filter(|c| c.is_alphabetic()).count() >= HERO_NAME_MIN_LETTERS
+        {
+            hero = Some(strip_badge(line).to_string());
+        }
+    }
+    if let Some(hero) = hero {
+        pairs.insert(0, ("Hero".to_string(), hero));
+    }
+    pairs
+}
+
+/// Drops a short trailing token: the rank badge read as text.
+fn strip_badge(line: &str) -> &str {
+    match line.rsplit_once(' ') {
+        Some((name, badge)) if badge.chars().count() <= BADGE_MAX_CHARS => name,
+        _ => line,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -95,5 +146,21 @@ mod tests {
     fn numbers_drop_separators() {
         assert_eq!(parse_number("12,289"), Some(12289));
         assert_eq!(parse_number(""), None);
+    }
+
+    #[test]
+    fn panel_values_pair_with_the_label_below() {
+        let lines = [
+            "9",
+            "FINAL BLOWS",
+            "I",
+            "TORBJORN S",
+            "27%",
+            "WEAPON ACCURACY",
+        ]
+        .map(String::from);
+        let pairs = pair_panel_lines(&lines);
+        assert_eq!(pairs[0], ("Hero".into(), "TORBJORN".into()));
+        assert_eq!(pairs[2], ("WEAPON ACCURACY".into(), "27%".into()));
     }
 }

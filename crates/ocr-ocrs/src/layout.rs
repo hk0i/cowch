@@ -12,6 +12,16 @@ const GLYPH_HEIGHT: std::ops::RangeInclusive<u32> = 7..=22;
 /// Header bar border pixels to skip when looking for labels.
 const EDGE_MARGIN: u32 = 6;
 const SELF_ROW_GAIN: f32 = 1.12;
+/// With the hero panel the tables shift left: their centre is at most this % of the screen width (vs ~50 without).
+const PANEL_MAX_TABLE_CENTRE: u32 = 45;
+const PANEL_GAP: u32 = 16;
+/// The panel ends above the ability bar, at this % of the screen height.
+const PANEL_BOTTOM_PCT: u32 = 85;
+/// Panel width as a % of the screen height; it does not scale with the tables.
+const PANEL_WIDTH_PCT: u32 = 41;
+/// The panel is opaque: this % of its pixels sit within the tolerance of its median brightness.
+const PANEL_MIN_FLAT_PCT: usize = 80;
+const PANEL_FLAT_TOLERANCE: i32 = 12;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Rect {
@@ -158,6 +168,33 @@ fn brightness_gains(img: &RgbImage, table: &[RowCells]) -> Vec<f32> {
     };
     let (left, right) = (half_gains(0..3), half_gains(3..STAT_COLUMNS));
     left.iter().zip(&right).map(|(l, r)| l.min(*r)).collect()
+}
+
+/// Hero panel: an opaque dark box right of the tables, which then sit left of centre.
+pub fn hero_panel(img: &RgbImage) -> Option<Rect> {
+    let (top, _, left, right) = find_header(img)?;
+    if (left + right) / 2 > img.width() * PANEL_MAX_TABLE_CENTRE / 100 {
+        return None;
+    }
+    let x = right + PANEL_GAP;
+    let panel = Rect {
+        x,
+        y: top,
+        w: (img.height() * PANEL_WIDTH_PCT / 100).min(img.width().checked_sub(x)?),
+        h: (img.height() * PANEL_BOTTOM_PCT / 100).checked_sub(top)?,
+    };
+    let mut values: Vec<u8> = (panel.y + panel.h / 3..panel.y + panel.h * 2 / 3)
+        .step_by(3)
+        .flat_map(|y| (panel.x..panel.x + panel.w).step_by(3).map(move |x| (x, y)))
+        .map(|(x, y)| value(img.get_pixel(x, y)))
+        .collect();
+    values.sort_unstable();
+    let median = i32::from(values[values.len() / 2]);
+    let flat = values
+        .iter()
+        .filter(|&&v| (i32::from(v) - median).abs() <= PANEL_FLAT_TOLERANCE)
+        .count();
+    (flat * 100 >= values.len() * PANEL_MIN_FLAT_PCT).then_some(panel)
 }
 
 pub fn locate(img: &RgbImage) -> anyhow::Result<Layout> {
