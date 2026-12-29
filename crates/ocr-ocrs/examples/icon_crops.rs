@@ -1,8 +1,8 @@
 //! Dev-only: crops hero, role and rank icons from boards and clusters them for labelling.
 //! Usage: `cargo run --release -p cowch-ocr-ocrs --example icon_crops -- <samples/ref> <out> [extra-folder]`
-//! Writes `<out>/crops/`, `<out>/tiles/`, `<out>/sheet-<kind>.png` and `<out>/clusters.csv`.
+//! Writes `<out>/crops/`, `<out>/tiles/`, `<out>/sheet-<kind>.png` `<out>/clusters.csv` and `<out>/members.csv`.
 
-use cowch_icons::{distance, fingerprint, Fingerprint, Kind};
+use cowch_icons::{distance, fingerprint, role_fingerprint, Fingerprint, Kind};
 use cowch_ocr_ocrs::layout::{self, Rect};
 use image::{imageops, RgbImage};
 use std::path::{Path, PathBuf};
@@ -135,7 +135,7 @@ fn main() -> anyhow::Result<()> {
             let file = format!("crops/{}/{name}.png", kind_name(kind));
             img.save(out.join(&file))?;
             let fp = if kind == Kind::Role {
-                fingerprint(&glyph_mask(&img))
+                role_fingerprint(&img)
             } else {
                 fingerprint(&img)
             };
@@ -148,6 +148,7 @@ fn main() -> anyhow::Result<()> {
         }
     }
     let mut csv = String::from("cluster,kind,name,count,example\n");
+    let mut members = String::from("cluster,file\n");
     let mut n = 0;
     for (kind, max) in [(Kind::Hero, 20), (Kind::Role, 6), (Kind::Rank, 14)] {
         let of_kind: Vec<&Crop> = crops.iter().filter(|c| c.kind == kind).collect();
@@ -155,6 +156,9 @@ fn main() -> anyhow::Result<()> {
         let first = n + 1;
         for g in &groups {
             n += 1;
+            for &i in g {
+                members += &format!("{n},{}\n", of_kind[i].file);
+            }
             let mut tile = RgbImage::new(TILE * EXAMPLES_PER_TILE as u32, TILE);
             for (slot, &i) in g.iter().take(EXAMPLES_PER_TILE).enumerate() {
                 let small =
@@ -180,6 +184,7 @@ fn main() -> anyhow::Result<()> {
         }
     }
     std::fs::write(out.join("clusters.csv"), csv)?;
+    std::fs::write(out.join("members.csv"), members)?;
     println!("boards: {used} of {seen}");
     Ok(())
 }
@@ -213,13 +218,4 @@ fn sheet(out: &Path, kind: &str, first: usize, count: usize) -> anyhow::Result<(
         .status()?;
     anyhow::ensure!(status.success(), "ffmpeg failed");
     Ok(())
-}
-
-/// White role glyph on black, so the user-set team colour does not move the hash.
-fn glyph_mask(img: &RgbImage) -> RgbImage {
-    RgbImage::from_fn(img.width(), img.height(), |x, y| {
-        let p = img.get_pixel(x, y).0;
-        let white = p.iter().min().unwrap() > &180;
-        image::Rgb([if white { 255 } else { 0 }; 3])
-    })
 }

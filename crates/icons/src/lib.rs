@@ -5,6 +5,10 @@ use serde::{Deserialize, Serialize};
 
 /// Zone colour distance (sum of channel diffs over 9 zones) worth one hash bit.
 const ZONE_DIFF_PER_BIT: u32 = 64;
+/// Darkest channel value of a white role glyph pixel.
+const GLYPH_MIN: u8 = 180;
+/// Learned labels that mean "no hero here": empty slot, respawn timer, UI clutter.
+pub const NOT_A_HERO: [&str; 3] = ["none", "dead", "junk"];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -34,6 +38,17 @@ pub struct Entry {
 pub struct Catalog {
     #[serde(rename = "icon")]
     pub icons: Vec<Entry>,
+}
+
+impl Catalog {
+    /// The catalog shipped in `assets/icon-fingerprints.toml`.
+    pub fn bundled() -> &'static Catalog {
+        static CATALOG: std::sync::OnceLock<Catalog> = std::sync::OnceLock::new();
+        CATALOG.get_or_init(|| {
+            toml::from_str(include_str!("../../../assets/icon-fingerprints.toml"))
+                .expect("bundled icon catalog parses")
+        })
+    }
 }
 
 /// TOML integers are i64, so the hash is stored as 16 hex digits.
@@ -67,6 +82,14 @@ pub fn fingerprint(img: &RgbImage) -> Fingerprint {
         *zone = px.0;
     }
     Fingerprint { hash, zones }
+}
+
+/// Fingerprint of the white role glyph alone, so the user-set team colour behind it does not count.
+pub fn role_fingerprint(img: &RgbImage) -> Fingerprint {
+    fingerprint(&RgbImage::from_fn(img.width(), img.height(), |x, y| {
+        let white = img.get_pixel(x, y).0.iter().all(|&c| c > GLYPH_MIN);
+        image::Rgb([if white { 255 } else { 0 }; 3])
+    }))
 }
 
 /// Hash bits that differ plus zone colour difference in bit units; zones count only when `use_zones`.
@@ -113,7 +136,11 @@ mod tests {
     }
 
     fn entry(name: &str, img: &RgbImage) -> Entry {
-        Entry { name: name.into(), kind: Kind::Hero, fingerprint: fingerprint(img) }
+        Entry {
+            name: name.into(),
+            kind: Kind::Hero,
+            fingerprint: fingerprint(img),
+        }
     }
 
     #[test]
@@ -124,15 +151,28 @@ mod tests {
 
     #[test]
     fn nearest_picks_closest_and_respects_threshold() {
-        let entries = [entry("up", &gradient(false)), entry("down", &gradient(true))];
+        let entries = [
+            entry("up", &gradient(false)),
+            entry("down", &gradient(true)),
+        ];
         let fp = fingerprint(&gradient(true));
-        assert_eq!(nearest(&fp, &entries, Kind::Hero, 5).unwrap().0.name, "down");
+        assert_eq!(
+            nearest(&fp, &entries, Kind::Hero, 5).unwrap().0.name,
+            "down"
+        );
         assert!(nearest(&fp, &entries, Kind::Role, 64).is_none());
     }
 
     #[test]
+    fn bundled_catalog_parses() {
+        assert!(!Catalog::bundled().icons.is_empty());
+    }
+
+    #[test]
     fn catalog_round_trips_through_toml() {
-        let cat = Catalog { icons: vec![entry("up", &gradient(false))] };
+        let cat = Catalog {
+            icons: vec![entry("up", &gradient(false))],
+        };
         let text = toml::to_string(&cat).unwrap();
         let back: Catalog = toml::from_str(&text).unwrap();
         assert_eq!(back.icons, cat.icons);

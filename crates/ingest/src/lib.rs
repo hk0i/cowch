@@ -101,13 +101,13 @@ impl Ingestor {
             Some((label, _)) if label == "Hero" => Some(hero_stats.remove(0).1),
             _ => None,
         };
-        // TODO: fill hero/role from icons (0006)
         if let Some(me) = teams
             .iter_mut()
             .flat_map(|t| &mut t.players)
             .find(|p| p.is_self)
         {
-            me.hero = panel_hero;
+            // The row icon gives a stable hero id; the panel's OCR text is only a fallback.
+            me.hero = me.hero.take().or(panel_hero);
         }
         Ok(Scoreboard {
             captured_at,

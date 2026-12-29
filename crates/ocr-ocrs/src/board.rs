@@ -1,10 +1,46 @@
 use crate::layout::{self, Rect};
 use crate::OcrsEngine;
-use cowch_core::{CellKind, OcrEngine, PlayerRow, Side, Team};
+use cowch_core::{CellKind, OcrEngine, PlayerRow, Role, Side, Team};
+use cowch_icons::{Catalog, Kind};
 use image::{imageops, GrayImage, RgbImage};
 
 const INK_MARGIN: u32 = 3;
 const NUMBER_SCALE: u32 = 2;
+/// Largest fingerprint distance accepted as a match; measured in `icons-build --holdout`.
+pub const HERO_MAX_DISTANCE: u32 = 24;
+pub const ROLE_MAX_DISTANCE: u32 = 12;
+
+fn cut(img: &RgbImage, r: Rect) -> RgbImage {
+    imageops::crop_imm(img, r.x, r.y, r.w, r.h).to_image()
+}
+
+/// Hero id from the row portrait; `None` for empty slots, respawn timers and unknown icons.
+fn hero(img: &RgbImage, r: Rect) -> Option<String> {
+    let fp = cowch_icons::fingerprint(&cut(img, r));
+    let (entry, _) = cowch_icons::nearest(
+        &fp,
+        &Catalog::bundled().icons,
+        Kind::Hero,
+        HERO_MAX_DISTANCE,
+    )?;
+    (!cowch_icons::NOT_A_HERO.contains(&entry.name.as_str())).then(|| entry.name.clone())
+}
+
+fn role(img: &RgbImage, r: Rect) -> Option<Role> {
+    let fp = cowch_icons::role_fingerprint(&cut(img, r));
+    let (entry, _) = cowch_icons::nearest(
+        &fp,
+        &Catalog::bundled().icons,
+        Kind::Role,
+        ROLE_MAX_DISTANCE,
+    )?;
+    match entry.name.as_str() {
+        "tank" => Some(Role::Tank),
+        "damage" => Some(Role::Damage),
+        "support" => Some(Role::Support),
+        _ => None,
+    }
+}
 const HERO_NAME_MIN_LETTERS: usize = 3;
 const BADGE_MAX_CHARS: usize = 2;
 
@@ -53,7 +89,7 @@ pub fn parse_number(text: &str) -> Option<u32> {
     digits.parse().ok()
 }
 
-/// Reads both tables of a scoreboard; hero and role stay `None` (icon tasks).
+/// Reads both tables of a scoreboard, heroes and roles from their icons.
 pub fn read_teams(img: &RgbImage, engine: &mut dyn OcrEngine) -> anyhow::Result<[Team; 2]> {
     let layout = layout::locate(img)?;
     let gray = image::DynamicImage::ImageRgb8(img.clone()).to_luma8();
@@ -72,13 +108,14 @@ pub fn read_teams(img: &RgbImage, engine: &mut dyn OcrEngine) -> anyhow::Result<
             players.push(PlayerRow {
                 name: (!name.is_empty()).then(|| name.to_string()),
                 is_self: row.is_self,
+                hero: hero(img, row.hero),
+                role: role(img, row.role),
                 eliminations,
                 assists,
                 deaths,
                 damage,
                 healing,
                 mitigation,
-                ..Default::default()
             });
         }
         Ok(Team { side, players })
