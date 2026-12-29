@@ -23,6 +23,10 @@ pub struct Rect {
 
 #[derive(Debug, Clone)]
 pub struct RowCells {
+    /// Role glyph strip at the row's left edge.
+    pub role: Rect,
+    /// Square hero portrait right of the role strip.
+    pub hero: Rect,
     pub name: Rect,
     pub stats: [Rect; STAT_COLUMNS],
     pub is_self: bool,
@@ -217,7 +221,25 @@ pub fn locate(img: &RgbImage) -> anyhow::Result<Layout> {
                     w: name_w,
                     h: pitch - 4,
                 };
+                let role_w = pitch * 2 / 5;
+                let role_side = role_w - 4;
+                let role = Rect {
+                    x: left + 2,
+                    y: mid - role_side / 2,
+                    w: role_side,
+                    h: role_side,
+                };
+                // Inset so the team-coloured portrait background stays out.
+                let inset = pitch / 8;
+                let hero = Rect {
+                    x: left + role_w + inset,
+                    y: row_top + inset,
+                    w: pitch - 4 - inset * 2,
+                    h: pitch - 4 - inset * 2,
+                };
                 RowCells {
+                    role,
+                    hero,
                     name,
                     stats,
                     is_self: false,
